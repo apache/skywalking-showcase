@@ -15,5 +15,5 @@
 # limitations under the License.
 #
 Flask==2.3.2
-requests==2.26.0
-gunicorn==21.2.0
+requests==2.33.0
+gunicorn==22.0.0
