@@ -371,6 +371,14 @@ skywalking:
           value: "type=hot"
         - name: BYDB_LOGGING_LEVEL
           value: "error"
+        # Store the liaison's own logs in the _monitoring_log group, so panic details survive a
+        # pod restart and can be queried later. warn keeps the volume small.
+        - name: BYDB_LOGGING_NATIVE_ENABLED
+          value: "true"
+        - name: BYDB_LOGGING_NATIVE_LEVEL
+          value: "warn"
+        - name: BYDB_LOGGING_NATIVE_TTL_DAYS
+          value: "3"
         httpSvc:
           type: ClusterIP
         resources:
@@ -405,6 +413,14 @@ skywalking:
           env:
           - name: BYDB_LOGGING_LEVEL
             value: "error"
+          # Data nodes store their own logs in the _monitoring_log group (shard 0, local write
+          # path). Same level and retention as the liaison.
+          - name: BYDB_LOGGING_NATIVE_ENABLED
+            value: "true"
+          - name: BYDB_LOGGING_NATIVE_LEVEL
+            value: "warn"
+          - name: BYDB_LOGGING_NATIVE_TTL_DAYS
+            value: "3"
           backupSidecar:
             env:
             - name: BYDB_LOGGING_LEVEL
@@ -604,7 +620,7 @@ skywalking:
         - mountTargets: [ "stream" ]
           nodeRole: hot
           claimName: hot-stream-data
-          size: 10Gi
+          size: 30Gi
           accessModes:
           - ReadWriteOnce
           storageClass: ~
