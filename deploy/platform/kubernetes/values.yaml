@@ -389,14 +389,12 @@ skywalking:
           value: "type=hot"
         - name: BYDB_LOGGING_LEVEL
           value: "error"
-        # Store the liaison's own logs in the _monitoring_log group, so panic details survive a
-        # pod restart and can be queried later. warn keeps the volume small.
-        - name: BYDB_LOGGING_NATIVE_ENABLED
-          value: "true"
-        - name: BYDB_LOGGING_NATIVE_LEVEL
-          value: "warn"
-        - name: BYDB_LOGGING_NATIVE_TTL_DAYS
-          value: "3"
+        # The liaison does not store its own logs in the _monitoring_log group yet, unlike the data
+        # nodes below. BYDB_LOGGING_NATIVE_ENABLED "true", BYDB_LOGGING_NATIVE_LEVEL "warn" and
+        # BYDB_LOGGING_NATIVE_TTL_DAYS "3" would turn that on, but this BanyanDB chart renders the
+        # liaison's env values unquoted: "true" and "3" reach the API server as a boolean and a
+        # number, and the install fails. Add them back once the chart in use quotes them:
+        # https://github.com/apache/skywalking-banyandb-helm/pull/82
         httpSvc:
           type: ClusterIP
         resources:
@@ -434,7 +432,8 @@ skywalking:
           - name: BYDB_STREAM_MAX_FILE_SNAPSHOT_NUM
             value: "5"
           # Data nodes store their own logs in the _monitoring_log group (shard 0, local write
-          # path). Same level and retention as the liaison.
+          # path), so panic details survive a pod restart and can be queried later. warn keeps
+          # the volume small. The chart quotes the data nodes' env values, so these install.
           - name: BYDB_LOGGING_NATIVE_ENABLED
             value: "true"
           - name: BYDB_LOGGING_NATIVE_LEVEL

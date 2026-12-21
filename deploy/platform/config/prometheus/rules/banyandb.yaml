@@ -146,14 +146,14 @@ groups:
           graph: 'histogram_quantile(0.99, sum by (le) (rate(banyandb_liaison_grpc_query_latency_seconds_bucket{job="fodc-proxy",status!~"canceled|deadline_exceeded",pod_name="{{ $labels.pod_name }}"}[5m])))'
 
       # The write rules leave out the groups `_monitoring_log` and `_monitoring`, which BanyanDB writes itself:
-      # `_monitoring_log` is the stream of the nodes' own logs, written by BanyanDB's native logger (about 2 points/s on
-      # the liaison and 4 points/s on the data nodes); `_monitoring` is the system group of the native self-monitoring
-      # mode (it does not exist in the default prometheus mode). Both are system writes, not business traffic, and
-      # with them the total never reaches 0. WriteStalled compares against a small threshold, not 0: after the real writes stop, OAP still
-      # writes a few rows now and then (sw_records: 5 rows in 10 minutes, which reads 0.0035-0.014 points/s in a 5m
-      # rate), and with `== 0` every such write would reset the pending state. 0.1 points/s is about 7x the largest
-      # idle value seen (0.014) and 1/50 of the lowest rate of a cluster with traffic in the verification
-      # environment (5.1 points/s).
+      # `_monitoring_log` is the stream of the nodes' own logs, written by BanyanDB's native logger (about 4 points/s on
+      # the data nodes, and 2 points/s on the liaison when its native logs are on); `_monitoring` is the system group of
+      # the native self-monitoring mode (it does not exist in the default prometheus mode). Both are system writes, not
+      # business traffic, and with them the total never reaches 0. WriteStalled compares against a small threshold, not
+      # 0: after the real writes stop, OAP still writes a few rows now and then (sw_records: 5 rows in 10 minutes, which
+      # reads 0.0035-0.014 points/s in a 5m rate), and with `== 0` every such write would reset the pending state. 0.1
+      # points/s is about 7x the largest idle value seen (0.014) and 1/50 of the lowest rate of a cluster with traffic
+      # in the verification environment (5.1 points/s).
       # banyandb:write_rate:sum is the cluster write rate; it exists only while some node reports banyandb_system_up_time,
       # so without BanyanDB it records nothing instead of a 0. It sits in the same group, before WriteStalled, so the
       # alert reads the sample recorded in the same evaluation cycle.
