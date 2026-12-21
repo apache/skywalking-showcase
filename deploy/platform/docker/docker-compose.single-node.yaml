@@ -98,6 +98,12 @@ services:
       HORIZON_RBAC_BUILTIN_ROLES: keep
       HORIZON_RBAC_ROLES: '{"template-viewer":["overview-template:read","layer-template:read","translation:read","alarm-setup:read","infra-3d-setup:read","setup:read"]}'
       HORIZON_RBAC_LANDING_BY_ROLE: '{"template-viewer":"/"}'
+      # The hash of the PUBLICLY-KNOWN API token that AI agents use over MCP (POST /api/mcp); the token itself is in
+      # docs/readme.md, "MCP access for agents". It names the `skywalking` user capped to `viewer`, so it reads no
+      # more than that user's public password does. Not a credential.
+      HORIZON_AUTH_TOKENS_FILE: /horizon/tokens.json
+    volumes:
+      - ../config/horizon/mcp-tokens.json:/horizon/tokens.json:ro
 
 networks:
   sw:

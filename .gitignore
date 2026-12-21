@@ -73,3 +73,6 @@ deploy/platform/kubernetes/generated
 ### Claude Code ###
 Claude.md
 .claude
+
+# The skywalking-showcase skill records the platform and FEATURE_FLAGS of its deploy here.
+.showcase-skill-state

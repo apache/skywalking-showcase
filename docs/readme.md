@@ -56,6 +56,50 @@ For more advanced deployments, check [Customization](#customization) documentati
 Notice, when run this showcase locally such as KinD, the images are downloaded inside the KinD, which could take over 10 mins(depend on local network).
 Rerun `make deploy.kubernetes` if some timeout errors break the process.
 
+### With an AI agent
+
+The [`skywalking-showcase` skill](https://github.com/apache/skywalking-showcase/tree/main/skills/skywalking-showcase)
+lets an AI coding agent that reads [Agent Skills](https://agentskills.io/), such as Claude Code, Codex, Gemini CLI,
+GitHub Copilot or Cursor, run this showcase for you. It lists the features you can install, checks your machine,
+deploys the ones you pick with Docker Compose or Kubernetes, investigates the live data with you over Horizon's MCP
+endpoint, and tears everything down when you are done. Install it in one of these ways:
+
+- Claude Code:
+
+  ```text
+  /plugin marketplace add apache/skywalking-showcase
+  /plugin install skywalking-showcase@apache-skywalking
+  ```
+
+- Any Agent Skills client, with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install):
+
+  ```shell
+  gh skill install apache/skywalking-showcase skywalking-showcase --scope user
+  ```
+
+- By hand: copy `skills/skywalking-showcase` of this repository into your agent's skills directory, for example
+  `~/.claude/skills/` for Claude Code.
+
+Then ask your agent, for example, "What can I install with the Showcase?". The skill shows every command that
+starts, changes or removes something, and waits for your go-ahead.
+
+#### MCP access for agents
+
+Horizon serves MCP at `http://localhost:8081/api/mcp` (on Kubernetes, after
+`kubectl -n skywalking-showcase port-forward svc/demo-ui 8081:80`). The showcase trusts one **publicly-known,
+read-only** API token for it, `hzn_c49735_JhYzD8RumtE1215Z3MW7fh3Wa1C2XHU`: it names the `skywalking` user capped to
+the `viewer` role, so it reads no more than that user's public password does. Its hash is in
+[`deploy/platform/config/horizon/mcp-tokens.json`](../deploy/platform/config/horizon/mcp-tokens.json), mounted by
+both platforms. Any MCP client can use it without the skill, for example Claude Code:
+
+```shell
+claude mcp add --transport http skywalking-showcase http://localhost:8081/api/mcp \
+  --header "Authorization: Bearer hzn_c49735_JhYzD8RumtE1215Z3MW7fh3Wa1C2XHU"
+```
+
+Like the demo accounts, the token is not a credential: remove the file's entry, or the demo accounts, before the
+showcase is reachable by anyone you would not give the `skywalking` password to.
+
 ### Customization
 
 The variables defined in [`Makefile.in`](../Makefile.in) can be overridden to customize the showcase, by specifying an

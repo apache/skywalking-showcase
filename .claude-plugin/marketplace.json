@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "apache-skywalking",
+  "description": "Agent skills from Apache SkyWalking.",
+  "owner": {
+    "name": "Apache SkyWalking",
+    "email": "dev@skywalking.apache.org"
+  },
+  "plugins": [
+    {
+      "name": "skywalking-showcase",
+      "description": "Deploy the Apache SkyWalking Showcase with Docker Compose or Kubernetes, investigate it over Horizon's MCP endpoint, and tear it down.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/skywalking-showcase"],
+      "category": "development",
+      "homepage": "https://skywalking.apache.org/get-started/#showcase-skill"
+    }
+  ]
+}
