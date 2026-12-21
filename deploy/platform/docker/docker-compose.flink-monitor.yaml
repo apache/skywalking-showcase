@@ -72,7 +72,7 @@ services:
     networks:
       - sw
 
-  otel-collector:
+  flink-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

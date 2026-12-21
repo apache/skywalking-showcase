@@ -91,7 +91,7 @@ services:
     networks:
       - sw
 
-  otel-collector:
+  rocketmq-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

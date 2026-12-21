@@ -21,6 +21,9 @@ receivers:
           scrape_interval: 5s
           static_configs:
             - targets: ["postgres-exporter:9187"]
+              # OAP's postgresql rules name the service after host_name, as postgresql::showcase; as for MySQL.
+              labels:
+                host_name: showcase
 processors:
   batch:
 

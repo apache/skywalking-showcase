@@ -78,8 +78,6 @@ services:
   app:
     image: ${HUB}/app:${TAG}
     networks: [ sw ]
-    ports:
-      - "9090:80"
     environment:
       SW_AGENT_NAME_SERVER: agent::app
       REACT_APP_SW_AGENT_NAME_UI: agent::ui
@@ -89,8 +87,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+    # The gateway, which /homepage calls, is up before the load generator that waits for this app starts.
     depends_on:
       oap:
+        condition: service_healthy
+      gateway:
         condition: service_healthy
 
   loadgen:
@@ -105,6 +106,10 @@ services:
     environment:
       SW_AGENT_COLLECTOR_BACKEND_SERVICES: ${BACKEND_SERVICE}:11800
     networks: [ sw ]
+    # The music application's page, http://localhost:9090/index.html, as Kubernetes port-forwards it. This APISIX
+    # serves the page and proxies its calls: /homepage to the app, the browser agent's data to the OAP.
+    ports:
+      - "9090:80"
     volumes:
       - ./config/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml
       - ./config/apisix/config.yaml:/usr/local/apisix/conf/config.yaml

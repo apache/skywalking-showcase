@@ -66,7 +66,7 @@ services:
       retries: 120
       test: ["CMD", "sh", "-c", "nc -vz localhost 9114"]
 
-  otel-collector:
+  elasticsearch-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw
