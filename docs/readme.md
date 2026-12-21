@@ -301,6 +301,19 @@ deleting it would delete its PVC and the metrics.
 
 ### Docker Compose
 
+On an ARM64 Docker server (including Docker Desktop on Apple silicon), the default `agent` music application
+can fail to pull with `no matching manifest for linux/arm64/v8`. Several of its images, including `gateway-service`,
+are published only for AMD64. Use an AMD64 Docker server for the music application.
+
+To explore traces on ARM64 without emulation, run the OpenTelemetry examples instead. After the load generators
+have sent traffic, open the **OTLP Trace** dashboard in Grafana at http://localhost:3000.
+
+```shell
+make deploy.docker FEATURE_FLAGS=single-node,otlp-trace-practices,grafana
+```
+
+When done, run `make undeploy.docker FEATURE_FLAGS=single-node,otlp-trace-practices,grafana`.
+
 #### Deploy
 
 ```shell

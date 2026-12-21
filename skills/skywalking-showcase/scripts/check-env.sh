@@ -36,7 +36,14 @@ if ! have docker; then
 elif ! docker info >/dev/null 2>&1; then
   line docker "installed, but the daemon is not reachable"
 else
-  line docker "$(docker version --format '{{.Server.Version}}' 2>/dev/null)"
+  # The Docker daemon may be on a different architecture from the machine running this script.
+  server=$(docker version --format '{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}' 2>/dev/null)
+  line docker "$server"
+  case "$server" in
+    *linux/arm64)
+      line "agent (music app)" "requires AMD64 images; for native ARM64 tracing use single-node,otlp-trace-practices,grafana"
+      ;;
+  esac
   if docker compose version >/dev/null 2>&1; then
     line "docker compose" "$(docker compose version --short 2>/dev/null)"
   else
