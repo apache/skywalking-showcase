@@ -21,17 +21,6 @@ include ../../../Makefile.in
 .PHONY: build
 build:
 
-.PHONY: docker docker.build docker.push
-
-docker: docker.build
-
-docker.build:
-	docker build \
-		--build-arg SW_AGENT_NODEJS_FRONTEND_VERSION=${SW_AGENT_NODEJS_FRONTEND_VERSION} \
-		. -t $(HUB)/frontend:$(TAG)
-	docker build \
-		. -t $(HUB)/frontend:$(TAG)-agentless -f Dockerfile.agentless
-
-docker.push: docker.build
-	docker push $(HUB)/frontend:$(TAG)
-	docker push $(HUB)/frontend:$(TAG)-agentless
+MUSIC_IMAGE := frontend
+AGENT_BUILD_ARGS := --build-arg SW_AGENT_NODEJS_FRONTEND_VERSION=$(SW_AGENT_NODEJS_FRONTEND_VERSION)
+include ../../../scripts/make/music.mk
