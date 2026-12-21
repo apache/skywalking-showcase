@@ -76,7 +76,7 @@ services:
       - '--collector.dbstats'
       - '--collector.diagnosticdata'
       - '--collector.replicasetstatus'
-  otel-collector:
+  mongodb-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

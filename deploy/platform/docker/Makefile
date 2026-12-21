@@ -19,6 +19,8 @@
 include ../../../Makefile.in
 include Makefile.in
 
+# Docker Compose merges the services of every file by name, and a later file overrides what an earlier one set, so a
+# service of its own, such as a monitor's <name>-otel-collector, has a name no other feature uses.
 features := $(subst $(comma), ,$(FEATURE_FLAGS))
 features := $(foreach f,$(features),-f docker-compose.$(f).yaml)
 

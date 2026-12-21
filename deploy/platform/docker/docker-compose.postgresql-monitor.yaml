@@ -25,20 +25,23 @@ services:
     networks:
       - sw
 
+  # Waits for the database, then runs the mock SQL, and again three minutes after each run ends: about the three-minute
+  # schedule of the Kubernetes CronJob.
   postgres-load:
     image: postgres:14.1
     environment:
       - PGPASSWORD=password
     depends_on:
-      - otel-collector
+      - postgres
+      - postgresql-otel-collector
     networks:
       - sw
     entrypoint: bash
     volumes:
-     - ../postgres-exporter:/docker
+      - ./config/postgresql/mock.sql:/docker/mock.sql:ro
     command:
       - -c
-      - "psql -f /docker/mock.sql -h postgres -p 5432 -U postgres postgres"
+      - "until pg_isready -q -h postgres -p 5432 -U postgres; do sleep 2; done; while true; do psql -q -f /docker/mock.sql -h postgres -p 5432 -U postgres postgres; sleep 180; done"
 
   # @feature: postgresql-monitoring; set up postgresql_exporter and OpenTelemetry collector
   postgres-exporter:
@@ -52,7 +55,7 @@ services:
     networks:
       - sw
 
-  otel-collector:
+  postgresql-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

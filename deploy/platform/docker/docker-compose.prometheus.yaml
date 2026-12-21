@@ -27,7 +27,7 @@ services:
       - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - ../config/prometheus/rules/banyandb.yaml:/etc/prometheus/rules/banyandb.yaml
     ports:
-      # 9090 is taken by the app of the agent feature
+      # 9090 is taken by the music application's page, of the agent feature
       - "9091:9090"
     # service_started, because banyandb-tail-sampling disables the healthcheck of banyandb.
     depends_on:
