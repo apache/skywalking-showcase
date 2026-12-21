@@ -17,6 +17,26 @@
 #
 version: '2.1'
 
+# The settings of every OAP here, oap-init included. oap-init installs the BanyanDB schemas of what it enables, and a
+# node in no-init mode waits for the schemas of what it enables, so a setting that adds models, as a rule list or a
+# meter analyzer file, set on the nodes alone keeps them waiting and never healthy.
+x-oap-environment: &oap-environment
+  SW_HEALTH_CHECKER: default # @feature: health-check;
+  SW_OTEL_RECEIVER: default # @feature: vm; enable the OC receiver that receives the VM metrics
+  SW_OTEL_RECEIVER_ENABLED_OTEL_METRICS_RULES: vm,oap,mysql/*,postgresql/*,apisix,elasticsearch/*,rabbitmq/*,mongodb/*,nginx/*,rocketmq/*,pulsar/*,activemq/*,flink/*,banyandb/*,ai-agent/* # @feature: vm,so11y; the rules of every *-monitor feature and so11y, the list of deploy/platform/kubernetes/values.yaml without the Kubernetes-only ones; keep it the same in single-node and cluster
+  SW_STORAGE: banyandb
+  SW_STORAGE_BANYANDB_TARGETS: banyandb:17912
+  SW_TELEMETRY: prometheus # @feature: so11y; expose the metrics of self o11y through prometheus
+  SW_TRACEQL: default # @feature: grafana; serve the Tempo API (TraceQL) that the Grafana trace dashboards query
+  SW_TRACEQL_ENABLE_DATASOURCE_SKYWALKING: "true" # @feature: grafana; the /skywalking datasource, traces from the SkyWalking agents
+  SW_TRACEQL_ENABLE_DATASOURCE_OTLP: "true" # @feature: otlp-trace,grafana; the /otlp datasource, OTLP traces stored natively (receiver-otel.otlpTraceStorage: otlp, the default)
+  # The Zipkin store is fed by Istio's sidecars, which only the Kubernetes layout runs, so here it stays empty;
+  # the receiver and the query are on so the ZipkinTraceQL datasource and its dashboard answer rather than 404.
+  SW_RECEIVER_ZIPKIN: default # @feature: grafana; the Zipkin receiver on 9411
+  SW_QUERY_ZIPKIN: default # @feature: grafana; the Zipkin query API and the /zipkin datasource
+  SW_TRACEQL_ENABLE_DATASOURCE_ZIPKIN: "true" # @feature: grafana; the /zipkin datasource
+  SW_METER_ANALYZER_ACTIVE_FILES: datasource,threadpool,satellite,spring-micrometer,go-runtime,java-agent,go-agent
+
 services:
   banyandb:
     extends:
@@ -24,7 +44,9 @@ services:
       service: banyandb
 
   zookeeper:
-    image: zookeeper:3.5
+    # OAP's ZooKeeper client, Curator 5, needs a 3.6 or later server. The same image as pulsar-monitor's zookeeper:
+    # with both features, Compose merges the two into one service, whichever file comes last.
+    image: zookeeper:3.9.1
     expose:
       - 2181
     networks: [ sw ]
@@ -38,8 +60,7 @@ services:
     image: ${SW_OAP_IMAGE}:${SW_OAP_IMAGE_TAG}
     networks: [ sw ]
     environment:
-      SW_STORAGE: banyandb
-      SW_STORAGE_BANYANDB_TARGETS: banyandb:17912
+      <<: *oap-environment
       JAVA_OPTS: "-Dmode=init" # @feature: cluster; set the init container to "init" mode to initialize the storage templates and indices
     depends_on:
       banyandb:
@@ -49,25 +70,10 @@ services:
     image: ${SW_OAP_IMAGE}:${SW_OAP_IMAGE_TAG}
     networks: [ sw ]
     environment:
+      <<: *oap-environment
       SW_CLUSTER: zookeeper # @feature: cluster; set up a cluster coordinator
       SW_CLUSTER_ZK_HOST_PORT: zookeeper:2181 # @feature: cluster; set up the cluster coordinator address
-      SW_HEALTH_CHECKER: default # @feature: health-check;
-      SW_OTEL_RECEIVER: default # @feature: vm; enable the OC receiver that receives the VM metrics
-      SW_OTEL_RECEIVER_ENABLED_OTEL_METRICS_RULES: vm,mysql/*,postgresql/*,apisix,elasticsearch/*,rabbitmq/*,mongodb/*,nginx/*,rocketmq/*,pulsar/*,activemq/*,flink/*,banyandb/*,ai-agent/* # @feature: vm; the rules of every *-monitor feature, the list of deploy/platform/kubernetes/values.yaml without the Kubernetes-only ones; keep it the same in single-node and cluster
-      SW_STORAGE: banyandb
-      SW_STORAGE_BANYANDB_TARGETS: banyandb:17912
-      SW_TELEMETRY: prometheus # @feature: so11y; expose the metrics of self o11y through prometheus
-      SW_PROMETHEUS_FETCHER: default # @feature: so11y; fetch the metrics of self o11y through prometheus
-      SW_TRACEQL: default # @feature: grafana; serve the Tempo API (TraceQL) that the Grafana trace dashboards query
-      SW_TRACEQL_ENABLE_DATASOURCE_SKYWALKING: "true" # @feature: grafana; the /skywalking datasource, traces from the SkyWalking agents
-      SW_TRACEQL_ENABLE_DATASOURCE_OTLP: "true" # @feature: otlp-trace,grafana; the /otlp datasource, OTLP traces stored natively (receiver-otel.otlpTraceStorage: otlp, the default)
-      # The Zipkin store is fed by Istio's sidecars, which only the Kubernetes layout runs, so here it stays empty;
-      # the receiver and the query are on so the ZipkinTraceQL datasource and its dashboard answer rather than 404.
-      SW_RECEIVER_ZIPKIN: default # @feature: grafana; the Zipkin receiver on 9411
-      SW_QUERY_ZIPKIN: default # @feature: grafana; the Zipkin query API and the /zipkin datasource
-      SW_TRACEQL_ENABLE_DATASOURCE_ZIPKIN: "true" # @feature: grafana; the /zipkin datasource
       JAVA_OPTS: "-Dmode=no-init -Xms2048m -Xmx2048m" # @feature: cluster; start the cluster nodes in no-init mode
-      SW_METER_ANALYZER_ACTIVE_FILES: datasource,threadpool,satellite,spring-micrometer,go-runtime,java-agent,go-agent
     healthcheck:
       test: ["CMD", "bash", "-c", "cat < /dev/null > /dev/tcp/127.0.0.1/11800"]
       interval: 30s

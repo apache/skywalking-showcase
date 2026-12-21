@@ -46,11 +46,10 @@ services:
     environment:
       SW_HEALTH_CHECKER: default # @feature: health-check;
       SW_OTEL_RECEIVER: default # @feature: vm; enable the OC receiver that receives the VM metrics
-      SW_OTEL_RECEIVER_ENABLED_OTEL_METRICS_RULES: vm,mysql/*,postgresql/*,apisix,elasticsearch/*,rabbitmq/*,mongodb/*,nginx/*,rocketmq/*,pulsar/*,activemq/*,flink/*,banyandb/*,ai-agent/* # @feature: vm; the rules of every *-monitor feature, the list of deploy/platform/kubernetes/values.yaml without the Kubernetes-only ones; keep it the same in single-node and cluster
+      SW_OTEL_RECEIVER_ENABLED_OTEL_METRICS_RULES: vm,oap,mysql/*,postgresql/*,apisix,elasticsearch/*,rabbitmq/*,mongodb/*,nginx/*,rocketmq/*,pulsar/*,activemq/*,flink/*,banyandb/*,ai-agent/* # @feature: vm,so11y; the rules of every *-monitor feature and so11y, the list of deploy/platform/kubernetes/values.yaml without the Kubernetes-only ones; keep it the same in single-node and cluster
       SW_STORAGE: banyandb
       SW_STORAGE_BANYANDB_TARGETS: banyandb:17912
       SW_TELEMETRY: prometheus # @feature: so11y; expose the metrics of self o11y through prometheus
-      SW_PROMETHEUS_FETCHER: default # @feature: so11y; fetch the metrics of self o11y through prometheus
       SW_TRACEQL: default # @feature: grafana; serve the Tempo API (TraceQL) that the Grafana trace dashboards query
       SW_TRACEQL_ENABLE_DATASOURCE_SKYWALKING: "true" # @feature: grafana; the /skywalking datasource, traces from the SkyWalking agents
       SW_TRACEQL_ENABLE_DATASOURCE_OTLP: "true" # @feature: otlp-trace,grafana; the /otlp datasource, OTLP traces stored natively (receiver-otel.otlpTraceStorage: otlp, the default)
