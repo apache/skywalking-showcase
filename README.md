@@ -8,6 +8,19 @@
 
 Please read the documentation in [our official website](https://skywalking.apache.org/docs/skywalking-showcase/latest/readme/).
 
+# Run it with your AI agent
+
+The [`skywalking-showcase` skill](skills/skywalking-showcase/SKILL.md) lets an AI coding agent deploy this showcase,
+investigate it with you, and tear it down. In Claude Code:
+
+```text
+/plugin marketplace add apache/skywalking-showcase
+/plugin install skywalking-showcase@apache-skywalking
+```
+
+Other agents that read Agent Skills: `gh skill install apache/skywalking-showcase skywalking-showcase --scope user`.
+See [With an AI agent](docs/readme.md#with-an-ai-agent) for the details.
+
 # Code of conduct
 
 This project adheres to the Contributor Covenant [code of conduct](https://www.apache.org/foundation/policies/conduct).

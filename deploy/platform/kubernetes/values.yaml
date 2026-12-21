@@ -222,6 +222,13 @@ skywalking:
               # `template-viewer` is defined under `rbac` below; it adds
               # read-only access to the Dashboard-setup pages.
               roles: [ viewer, maintainer, template-viewer ]
+        # API tokens for AI agents over MCP (POST /api/mcp). The file holds the hash of ONE
+        # PUBLICLY-KNOWN token, given in docs/readme.md, "MCP access for agents". It names the
+        # `skywalking` user capped to `viewer`, so it reads no more than that user's public password
+        # does. The Makefile feeds deploy/platform/config/horizon/mcp-tokens.json into the
+        # horizon-mcp-tokens ConfigMap, mounted by `extraVolumes` below. Not a credential: drop it
+        # together with the demo accounts.
+        tokensFile: /horizon/tokens.json
         # Same two users, but with the hashes read from the horizon-secrets
         # Secret instead of committed here. Swap to this (and uncomment
         # `envFromSecret` above) for anything beyond a local demo:
@@ -337,6 +344,17 @@ skywalking:
       #       address: <release>-banyandb-grpc:17912
       #       allowCleartext: true
       #       retentionDays: 7
+    # The token file of `auth.tokensFile` above. `optional`, so a release without the ConfigMap still
+    # starts; Horizon then refuses every API token and logs why.
+    extraVolumes:
+      - name: horizon-mcp-tokens
+        configMap:
+          name: horizon-mcp-tokens
+          optional: true
+    extraVolumeMounts:
+      - name: horizon-mcp-tokens
+        mountPath: /horizon
+        readOnly: true
   banyandb:
     enabled: false
     image:
@@ -900,6 +918,11 @@ opentelemetry-collector:
   extraVolumeMounts:
   - name: otelcol-configmap
     mountPath: /conf
+
+# The content of the horizon-mcp-tokens ConfigMap (templates/horizon-mcp-tokens.yaml), which the Makefile sets with
+# --set-file from deploy/platform/config/horizon/mcp-tokens.json. Empty renders no ConfigMap.
+horizonMcp:
+  tokens: ""
 
 features:
   kubernetesMonitor:

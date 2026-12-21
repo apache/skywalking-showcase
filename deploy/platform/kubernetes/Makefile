@@ -65,6 +65,8 @@ HELM_OPTIONS := $(HELM_OPTIONS) --set sampleServices.scaller.enabled=$(SCALLER_E
 # one, and the OAP host is derived from $(RELEASE), so it is set here rather than in values.yaml. Port =
 # skywalking.oap.ports.traceql; Horizon probes OAP's default /skywalking, /zipkin and /otlp paths under it.
 HELM_OPTIONS := $(HELM_OPTIONS) --set skywalking.ui.config.oap.traceql.url=http://$(RELEASE)-oap:3200
+# The publicly-known MCP token of the Showcase skill: see `auth.tokensFile` in values.yaml.
+HELM_OPTIONS := $(HELM_OPTIONS) --set-file horizonMcp.tokens=../config/horizon/mcp-tokens.json
 
 ifeq ($(DEBUG),true)
 	HELM_OPTIONS := $(HELM_OPTIONS) --dry-run --debug
