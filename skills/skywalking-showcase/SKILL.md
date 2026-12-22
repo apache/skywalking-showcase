@@ -50,9 +50,6 @@ It changes nothing. From its report:
 
 - Docker Compose needs Docker with the `compose` plugin, `make` and `git`. Kubernetes needs `kubectl` with a
   reachable context, `helm`, `make` and `git`.
-- On a `linux/arm64` Docker server, the default `agent` music application needs AMD64 images. If the plan includes
-  `agent` or a monitor that needs it, explain the limitation before deploying. Offer `single-node,otlp-trace-practices,grafana`
-  for OpenTelemetry traces instead, or an AMD64 Docker server for the music application. Confirm the choice with the user.
 - Compare the memory with the plan. The full Showcase needs 8 CPU cores and 32 GB; on less, propose `single-node`
   and only the requested scenarios.
 - If the Showcase's ports are already in use, a Showcase may be running. Check `.showcase-skill-state` and
