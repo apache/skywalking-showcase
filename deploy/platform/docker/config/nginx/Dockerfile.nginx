@@ -15,5 +15,8 @@
 
 FROM openresty/openresty:1.17.8.2-5-alpine-fat
 
-RUN luarocks install nginx-lua-prometheus
+# Installed from the rock's own URL: the LuaRocks 3.3.1 of this image can no longer load the luarocks.org manifest,
+# which grew past what LuaJIT parses ("main function has more than 65536 constants"), so a search by name fails.
+# 0.20240525-1 was the newest release from May 2024 to Sep. 2026.
+RUN luarocks install https://luarocks.org/manifests/knyar/nginx-lua-prometheus-0.20240525-1.src.rock
 RUN mkdir -p /var/log/nginx/

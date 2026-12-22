@@ -37,7 +37,7 @@ services:
   nginx-caller:
     image: openresty/openresty:1.17.8.2-5-alpine-fat
     depends_on:
-      - otel-collector
+      - nginx-otel-collector
     networks:
       - sw
     entrypoint: sh
@@ -57,7 +57,7 @@ services:
     networks:
       - sw
 
-  otel-collector:
+  nginx-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     command: [ "--config=/etc/otel-collector-config.yaml" ]
     volumes:

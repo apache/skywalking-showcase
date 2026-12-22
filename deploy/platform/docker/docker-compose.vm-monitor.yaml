@@ -51,7 +51,7 @@ services:
       oap:
         condition: service_healthy
 
-  otel-collector:
+  vm-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks: [ sw ]
     command: [ "--config=/etc/otel-collector-config.yaml" ]

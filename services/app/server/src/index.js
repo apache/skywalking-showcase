@@ -44,13 +44,20 @@ app.get('/homepage', async (req, res) => {
         }
     }
 
-    const top = await axios.get(`http://${GATEWAY}/songs/top`, { headers });
-    const rcmd = await axios.get(`http://${GATEWAY}/rcmd`, { headers });
+    // Express 4 does not catch a rejected handler, and Node exits on an unhandled rejection: answer the failure
+    // instead, so a gateway that is not up yet, or that fails once, does not stop the app.
+    try {
+        const top = await axios.get(`http://${GATEWAY}/songs/top`, { headers });
+        const rcmd = await axios.get(`http://${GATEWAY}/rcmd`, { headers });
 
-    res.json({
-        top: top.data,
-        rcmd: rcmd.data,
-    });
+        res.json({
+            top: top.data,
+            rcmd: rcmd.data,
+        });
+    } catch (err) {
+        console.error(`GET /homepage failed: ${err.message}`);
+        res.status(502).json({ error: err.message });
+    }
 });
 
 app.get('/health', async (req, res) => {

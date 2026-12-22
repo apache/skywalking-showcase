@@ -19,7 +19,7 @@
 version: '2.1'
 
 services:
-  otel-collector:
+  banyandb-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

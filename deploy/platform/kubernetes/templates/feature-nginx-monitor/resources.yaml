@@ -191,7 +191,9 @@ spec:
       containers:
         - name: nginx
           image: openresty/openresty:1.17.8.2-5-alpine-fat
-          command: ["sh", "-c", "luarocks install nginx-lua-prometheus && openresty -c /var/nginx/conf.d/nginx.conf"]
+          # The rock's own URL, as in deploy/platform/docker/config/nginx/Dockerfile.nginx: this image's LuaRocks can no
+          # longer load the luarocks.org manifest, so a search by name fails.
+          command: ["sh", "-c", "luarocks install https://luarocks.org/manifests/knyar/nginx-lua-prometheus-0.20240525-1.src.rock && openresty -c /var/nginx/conf.d/nginx.conf"]
           ports:
             - name: metrics
               containerPort: 9145
