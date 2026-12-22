@@ -29,6 +29,6 @@ docker.build:
 	@$(MAKE) -C server docker.build
 	@$(MAKE) -C frontend docker.build
 
-docker.push: docker.build
+docker.push:
 	@$(MAKE) -C server docker.push
 	@$(MAKE) -C frontend docker.push

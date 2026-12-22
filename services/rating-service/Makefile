@@ -21,14 +21,6 @@ include ../../Makefile.in
 .PHONY: build
 build:
 
-.PHONY: docker docker.build docker.push
-
-docker: docker.build
-
-docker.build:
-	docker build --build-arg SW_AGENT_GO_IMAGE=${SW_AGENT_GO_IMAGE} . -t $(HUB)/rating-service:$(TAG)
-	docker build . -t $(HUB)/rating-service:$(TAG)-agentless -f Dockerfile.agentless
-
-docker.push: docker.build
-	docker push $(HUB)/rating-service:$(TAG)
-	docker push $(HUB)/rating-service:$(TAG)-agentless
+MUSIC_IMAGE := rating-service
+AGENT_BUILD_ARGS := --build-arg SW_AGENT_GO_IMAGE=$(SW_AGENT_GO_IMAGE)
+include ../../scripts/make/music.mk

@@ -24,14 +24,6 @@ build:
 clean:
 	./gradlew clean
 
-.PHONY: docker docker.build docker.push
-
-docker: docker.build
-
-docker.build: build
-	docker build --build-arg SW_AGENT_JAVA_IMAGE=${SW_AGENT_JAVA_IMAGE} . -t $(HUB)/gateway-service:$(TAG)
-	docker build . -t $(HUB)/gateway-service:$(TAG)-agentless -f Dockerfile.agentless
-
-docker.push: docker.build
-	docker push $(HUB)/gateway-service:$(TAG)
-	docker push $(HUB)/gateway-service:$(TAG)-agentless
+MUSIC_IMAGE := gateway-service
+AGENT_BUILD_ARGS := --build-arg SW_AGENT_JAVA_IMAGE=$(SW_AGENT_JAVA_IMAGE)
+include ../../scripts/make/music.mk
