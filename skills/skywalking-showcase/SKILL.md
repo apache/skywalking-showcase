@@ -81,8 +81,8 @@ checkout as an unprivileged user: if its files are private (`ls -l deploy/platfo
 | BanyanDB comes with `single-node` / `cluster`. | Exactly one storage: `banyandb`, `elasticsearch` or `postgresql`. |
 | `prometheus` needs `single-node` or `cluster`. | `elasticsearch-monitor` needs `elasticsearch` storage; `banyandb-monitor`, `banyandb-backup` and tail sampling need `banyandb`. |
 | Later compose files win: `banyandb-tail-sampling` only with `single-node`, listed after it. | Tail sampling is built in; there is no `banyandb-tail-sampling` flag. |
-| **One collector.** The monitors marked "shared collector" in `references/features.md` all configure one `otel-collector`, and only the last one listed keeps its configuration. Deploy one of them, or use Kubernetes for several. | `mesh-with-agent` needs Istio: add `istiod-monitor` or `als`. |
-| **Docker gaps.** Some monitors deploy but show nothing on Docker today ("Docker gaps" in `references/features.md`); say so and offer Kubernetes. | `cilium` changes the cluster's networking: never on a cluster that already runs Cilium. |
+| | `mesh-with-agent` needs Istio: add `istiod-monitor` or `als`. |
+| | `cilium` changes the cluster's networking: never on a cluster that already runs Cilium. |
 
 The defaults (`FEATURE_FLAGS ?=` in `deploy/platform/<platform>/Makefile.in`) are the full Showcase.
 
@@ -110,9 +110,9 @@ topology fill in.
 
 Give the user the addresses of what was deployed, from the tables at the end of `references/features.md`: Horizon
 at http://localhost:8081, Grafana at http://localhost:3000, the Astronomy Shop at http://localhost:8088. Sign in as
-`skywalking` / `skywalking`, or `admin` / `admin`; both are publicly known demo accounts. On Docker the music
-application's web page is not published; its load generator drives it. On Kubernetes, start the port-forwards of
-what was deployed first; they are listed in the same file, the music application's page among them.
+`skywalking` / `skywalking`, or `admin` / `admin`; both are publicly known demo accounts. The music
+application's page is at http://localhost:9090/index.html, with `agent` on Docker. On Kubernetes, start the
+port-forwards of what was deployed first; they are listed in the same file, the music application's page among them.
 
 ## 5. Investigate
 
@@ -176,12 +176,12 @@ added (`claude mcp remove skywalking-showcase`).
 |---|---|
 | A container exits reading a mounted file (`cannot be opened`, `permission denied`) | The checkout is private to its owner: open the mounted directories (step 3), then deploy again. |
 | `port is already allocated` | Another Showcase or program holds the port: find it with `docker ps`, or stop it. |
+| Compose reports orphan containers, or `make undeploy.docker` leaves the network `Resource is still in use` | A Showcase deployed before the monitors had collectors of their own still runs `docker-otel-collector-1`: `docker rm -f` it, then undeploy again. |
 | An image pull or a Kubernetes step times out | Run the same deploy again; it resumes. |
 | A container is unhealthy | `docker ps -a`, then `docker logs <container>`; on Kubernetes, `kubectl describe pod` and `kubectl logs`. |
 | MCP answers `401` | The token file is not mounted: the checkout predates this skill (`git pull`), or the deploy did not use its compose files. |
 | MCP answers `503` | MCP is switched off in Horizon (`mcp.enabled`). |
 | The tools return no data | The Showcase started minutes ago; wait for the load generators, or widen `windowMinutes`. |
-| On Docker, one monitor's metrics are missing | It shares `otel-collector` with a monitor listed after it; see "One collector" in step 3. |
 
 More: the Showcase documentation, `docs/readme.md` in the checkout, or
 https://skywalking.apache.org/docs/skywalking-showcase/next/readme/.

@@ -33,7 +33,7 @@ services:
   mysql-load:
     image: mysql:8.0.30
     depends_on:
-      - otel-collector
+      - mysql-otel-collector
     networks:
       - sw
     entrypoint: bash
@@ -55,7 +55,7 @@ services:
       - mysql
 
 
-  otel-collector:
+  mysql-otel-collector:
     image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
     networks:
       - sw

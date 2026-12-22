@@ -1,0 +1,30 @@
+-- Licensed to the Apache Software Foundation (ASF) under one or more
+-- contributor license agreements.  See the NOTICE file distributed with
+-- this work for additional information regarding copyright ownership.
+-- The ASF licenses this file to You under the Apache License, Version 2.0
+-- (the "License"); you may not use this file except in compliance with
+-- the License.  You may obtain a copy of the License at
+--
+--     http://www.apache.org/licenses/LICENSE-2.0
+--
+-- Unless required by applicable law or agreed to in writing, software
+-- distributed under the License is distributed on an "AS IS" BASIS,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the License for the specific language governing permissions and
+-- limitations under the License.
+
+-- The statements of the Kubernetes mock-sql-psql ConfigMap (feature-postgresql-monitor/psql.yaml). The postgres-load
+-- service runs them, and again three minutes after each run ends, about the schedule of the Kubernetes CronJob.
+-- IF NOT EXISTS lets every run after the first one go through, and the row is deleted at the end, so the next run
+-- inserts it again.
+CREATE TABLE IF NOT EXISTS COMPANY(
+  ID INT PRIMARY KEY     NOT NULL,
+  NAME           TEXT    NOT NULL,
+  AGE            INT     NOT NULL,
+  ADDRESS        CHAR(50),
+  SALARY         REAL
+);
+SELECT pg_sleep(10);
+INSERT INTO COMPANY (ID,NAME,AGE,ADDRESS,SALARY) VALUES (1, 'Paul', 32, 'California', 20000.00);
+UPDATE COMPANY SET SALARY = 15000 WHERE ID = 1;
+DELETE FROM COMPANY WHERE ID = 1;

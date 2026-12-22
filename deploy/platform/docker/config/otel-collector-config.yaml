@@ -29,7 +29,8 @@ processors:
 exporters:
   otlp:
     endpoint: "oap:11800"
-    insecure: true
+    tls:
+      insecure: true
   logging:
     verbosity: detailed
 

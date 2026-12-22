@@ -59,14 +59,16 @@ dependencies:
     repository: https://charts.bitnami.com/bitnami
     condition: mongodb.enabled
 
+    # Istio's charts left the Google Cloud Storage bucket, which answers 403 since December 2026. `helm dep up` fetches
+    # every dependency, whatever its condition, so the old address failed every deploy.
   - name: base
     version: 1.23.2
-    repository: https://istio-release.storage.googleapis.com/charts
+    repository: https://blob.istio.io/istio-release/charts
     condition: istio.enabled
 
   - name: istiod
     version: 1.23.2
-    repository: https://istio-release.storage.googleapis.com/charts
+    repository: https://blob.istio.io/istio-release/charts
     condition: istio.enabled
 
   - name: opentelemetry-collector

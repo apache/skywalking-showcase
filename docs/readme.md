@@ -325,6 +325,14 @@ make undeploy.docker
 make redeploy.docker # equivalent to make undeploy.docker deploy.docker
 ```
 
+Horizon is at http://localhost:8081, and with the `agent` feature the music application's page is at
+http://localhost:9090/index.html.
+
+Each monitor feature now has a collector of its own, `<name>-otel-collector`, in place of the `otel-collector` service
+they used to share. A Showcase deployed before that change keeps its `otel-collector` container, which these compose
+files no longer define: Docker Compose reports it as an orphan, and `make undeploy.docker` leaves it and its network
+behind. Remove it once with `docker rm -f docker-otel-collector-1`, then deploy or undeploy as usual.
+
 #### Prometheus feature on Docker Compose
 
 The `prometheus` feature deploys Prometheus and an Alertmanager. It needs `single-node` or `cluster` in

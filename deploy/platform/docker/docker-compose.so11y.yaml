@@ -16,6 +16,22 @@
 # under the License.
 #
 
-# So11y in Docker compose is enabled by default
-
 version: '2.1'
+
+services:
+  # The OAP exposes its own metrics on 1234 (SW_TELEMETRY: prometheus); this collector scrapes them for the `oap`
+  # rules, the SO11Y_OAP layer.
+  so11y-otel-collector:
+    image: ${OTEL_COLLECTOR_IMAGE}:${OTEL_COLLECTOR_IMAGE_TAG}
+    networks: [ sw ]
+    command: [ "--config=/etc/otel-collector-config.yaml" ]
+    volumes:
+      - ./config/otel-collector-config-so11y.yaml:/etc/otel-collector-config.yaml
+    expose:
+      - 55678
+    depends_on:
+      oap:
+        condition: service_healthy
+
+networks:
+  sw:
